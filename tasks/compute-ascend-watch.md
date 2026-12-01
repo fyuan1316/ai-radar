@@ -25,9 +25,10 @@
 | `openFuyao/volcano-ext` | P2 | Volcano NPU 拓扑亲和扩展 |
 | `openFuyao/ub-network-device-plugin` | P2 | UB 超低时延网络 device plugin(多机训练 fabric) |
 | `openFuyao/ub-network-bandwidth-operator` | P2 | UB 带宽配置 operator(同 fabric 主线,configmap 下发带宽) |
+| `openFuyao/equivalent-compute-unit` | P1 | **算力等效单元(ECU)**:按 SLO 反推推理资源形态的 operator,异构算力折算/配额等效,与我们产品多厂商统一计量直接相关。2026-11-26 !1 出 v1.0 框架代码,2026-12-02 纳管建基线 |
 
 > **定期核对组织清单**:每隔若干期跑 `curl -s "https://api.gitcode.com/api/v5/orgs/openFuyao/repos?per_page=100&page=N"`(N=1..3,`orgs` 端点比网页可靠)拉全量仓库名,把新出现的 NPU/算力相关仓补进表里。2026-11-23 据此补入 `npu-feature-discovery`(活跃却长期漏扫)与 `ub-network-bandwidth-operator`。
-> **空壳仓待观察**(只有 Initial commit、无代码,暂不纳入扫描):`equivalent-compute-unit`(2026-11-18 建仓,"算力等效单元",异构算力折算/配额等效,与我们产品多厂商统一计量直接相关)、`compute-fusion`(2026-10-23 建仓)。出代码即纳管。
+> **空壳仓待观察**(只有 Initial commit、无代码,暂不纳入扫描):`compute-fusion`(2026-10-23 建仓)。出代码即纳管。**空壳仓每期必须用 `repos/openFuyao/<repo>/commits?per_page=3` 实查,不能沿用上期结论**:`equivalent-compute-unit` 11-26 已出代码,但 11-28/11-29 两期仍照抄"仍只有 Initial commit",直到 2026-12-02 才纳管。
 > **已知盲区**:GitCode compare 只跟默认分支,各仓在 feature 分支上的开发会被整体漏掉。
 
 ## 执行步骤
@@ -47,7 +48,8 @@
    ```bash
    for r in npu-operator npu-container-toolkit npu-driver-installer vNPU \
             npu-node-provision npu-dra-plugin npu-feature-discovery \
-            volcano-ext ub-network-device-plugin ub-network-bandwidth-operator; do
+            volcano-ext ub-network-device-plugin ub-network-bandwidth-operator \
+            equivalent-compute-unit; do
      ./hack/diff-scan-gitcode.sh "openFuyao/$r" compute-ascend-watch
    done
    ```
