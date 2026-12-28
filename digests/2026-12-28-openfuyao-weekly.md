@@ -3,14 +3,14 @@
 窗口:2026-12-21 -> 2026-12-28(7 天)
 
 ## 摘要(3 条以内)
+- **v26.12 LTS 进入 RC 发布前阶段**：官方运作报告披露 RC 已供体验验证，覆盖 Agent 沙箱调度、不可变 OS、NPU 950 软切分、AI 推理和超大规模集群，正式版计划 12 月 30 日发布。来源：https://www.openfuyao.cn/zh/monthly-bulletins/monthly/20261222
 - **MindCluster 把 DPU 纳入 DRA 的通用设备路径**：新增通用设备接口、CDI spec 管理和 kubelet checkpoint 持久化，准备为 DPU 设备分配提供跨设备族的基础设施。相比 KServe/Kueue 的通用调度抽象，这是同一条“资源声明化”路线，但实现仍绑定 Ascend/DPU 设备插件。来源：https://gitcode.com/ascend/mind-cluster/-/commit/6475a8e84f47c46f3640f240ef9fe5de175b78c4
-- **NPU+DPU 混合调度进入端到端实现阶段**：Volcano 扩展连续提交请求解析、DPU 拓扑、节点选卡/记账、绑定释放恢复四阶段代码；混合任务可同时评估 NPU 与 DPU 资源并在失败时回滚。来源：https://gitcode.com/ascend/mind-cluster/-/commit/939bf83b88b6221a2736f60fe2b4c858a67bb2d2
 - **推理栈继续沿 PD/KV-aware 方向演进**：InferNex 新增 DeepSeek-V4.1-Flash-1017-w8a8 PD reference config、默认 vLLM-Ascend v0.30.0，并把 Mooncake store 默认切到 P2PHANDSHAKE；Hermes Router 升级 KV cache aware plugins v2。来源：https://gitcode.com/openFuyao/InferNex/-/commit/6f43338b1771cbf3b0b7896f4969beb350bf4220
 
 ## 新功能 / 能力
 - [DPU DRA 通用设备基础设施](https://gitcode.com/ascend/mind-cluster/-/commit/6475a8e84f47c46f3640f240ef9fe5de175b78c4) — 新增 `Device`/`Discovery`/`DeviceMgr` 等通用接口，将 ResourceSlice 构建、Prepare/Unprepare 和资源刷新从具体设备族抽出；同时接入 CDI spec 写删和带校验的 claim checkpoint。
   - 启示:这是可复用的“设备适配器 + DRA 生命周期 + CDI 注入 + claim 恢复”分层，方向上与 Kubernetes DRA/Kueue 的资源声明化一致；我们可把 GPU/NPU/DPU 的 Prepare/Unprepare 与重启恢复统一到同一适配器契约，避免各厂商各自实现状态持久化。
-- [NPU+DPU 混合调度](https://gitcode.com/ascend/mind-cluster/-/commit/939bf83b88b6221a2736f60fe2b4c858a67bb2d2) — 在 Volcano 扩展中支持按资源分别建拓扑视图、联合 fit/score、DPU 与 NPU 绑定，以及绑定失败的跨资源回滚和恢复；阶段 1-3 分别见 [请求解析](https://gitcode.com/ascend/mind-cluster/-/commit/59e12697c6cde538715b98445951086fb2ba8b3e)、[拓扑重构](https://gitcode.com/ascend/mind-cluster/-/commit/9973b1af0064b869d895667fb3787cbd0abd0200)、[选卡记账](https://gitcode.com/ascend/mind-cluster/-/commit/41ddc75b1093c872ec7bdfafd651800b31b38cbf)。
+- [NPU+DPU 混合调度](https://gitcode.com/ascend/mind-cluster/-/commit/939bf83b88b6221a2736f60fe2b4c858a67bb2d2) — 在 Volcano 扩展中支持按资源分别建拓扑视图、联合 fit/score、DPU 与 NPU 绑定，以及绑定失败的跨资源回滚和恢复；阶段 1-3 分别见 [请求解析](https://gitcode.com/ascend/mind-cluster/-/commit/59e12697c6cde538715b98445951086fb2ba8b3e)、[拓扑重构](https://gitcode.com/ascend/mind-cluster/-/commit/9973b1af0064b869d895667fb3787cbd0abd0200)、[选卡记账](https://gitcode.com/ascend/mind-cluster/-/commit/41ddc75b1093c872ec7bdfafd651800b31b38cbf)。随后同日出现[回退提交](https://gitcode.com/ascend/mind-cluster/-/commit/debeed83801ea2d176a98af545953b4444a90c93)，因此只能视为实验性阶段代码，不能当作稳定能力。
   - 启示:相比 Kueue 主要做队列、配额和 admission，OpenFuyao 继续在 Volcano plugin 内做硬件拓扑和跨资源绑定；通用产品应将“队列准入”和“硬件 placement/binding”分开，但需要一个可回滚的多资源 allocation transaction。
 - [新代际 RankTable](https://gitcode.com/ascend/mind-cluster/-/commit/0cd871d71c840546e4b8f7463ea924d04ce4e700) — 新增 RankTable 生成器和 Ascend960 PoD/Server 的 PG、UB/UBOE、RoCE 分层规则，按互联类型生成多级通信地址表。
   - 启示:这是昇腾通信拓扑专用能力，不应直接复制到通用 API；可借鉴的是把 accelerator topology 作为可插拔的分层模型，供分布式训练调度和 runtime 生成通信配置共同消费。
@@ -34,7 +34,10 @@
 - [UB network device plugin socket 修复](https://gitcode.com/openFuyao/ub-network-device-plugin/-/commit/b13b33d2c607ac152291848af9f7cf2362a55168) — 启动时忽略不存在的旧 socket 文件，属于启动可靠性修补。
 
 ## 官方动态
-- 官网、文档站和 OpenFuyao 官方 CSDN 在本窗口未发现有明确日期的新增版本公告、社区运作报告或路线图文章；官方博客页面显示的最新文章日期为 2026-12-02。因此本周结论以代码提交为据，不把上述提交解读为正式 release。官网：https://www.openfuyao.cn/zh/  文档：https://docs.openfuyao.cn/zh/  官方博客：https://blog.csdn.net/openFuyao
+- [2026年10月-11月社区运作报告](https://www.openfuyao.cn/zh/monthly-bulletins/monthly/20261222)（12月22日）披露 v26.12 LTS RC 已发布候选构建，正在进行功能体验和联合验证；能力范围包括 Agent 沙箱调度、不可变 OS 部署、NPU 950 软切分、AI 推理增强和超大规模集群，正式版计划于 12月30日推出。注意：正式版日期超出本周窗口，不能当作已发布版本。
+  - 报告还披露 InferNex 首次部署异构算力规格推荐：根据模型、SLO、RPS、请求长度分布和集群资源推荐 Prefill/Decode 配置；BKE preflight upgrade 覆盖 36 条升级前规则并输出 PASS/WARN/FAIL/SKIP；等效算力调度通过节点分组、历史候选复用、拓扑域分片和并行求解缩小搜索范围。
+  - 报告中的通用能力还包括 CubeSandbox 的 NFSv3/v4 卷插件和以 PVC 持久化沙箱业务数据；这些是平台工程能力，不等同于昇腾专用设备能力。
+- 官网活动页显示 12月21日至28日没有可核验的社区会议；官方 CSDN 12月页也未发现窗口内新文章。因此本周有官方运作报告，但未发现正式版已发布公告。活动页：https://www.openfuyao.cn/zh/events/ 官方博客：https://blog.csdn.net/openFuyao?type=blog&year=2026&month=12
 
 ## 跟我们产品的对比
 - 同一路线:OpenFuyao 的 DPU DRA 通用接口、CDI 注入和 claim checkpoint 与 Kubernetes DRA 的声明式资源生命周期同向；InferNex/Hermes 的 router、KV cache、PD profile 则与 KServe/llm-d/vLLM serving stack 分层同向。
@@ -60,6 +63,8 @@
 - https://gitcode.com/ascend/mind-cluster/-/commit/59e12697c6cde538715b98445951086fb2ba8b3e
 - https://gitcode.com/ascend/mind-cluster/-/commit/0cd871d71c840546e4b8f7463ea924d04ce4e700
 - https://gitcode.com/ascend/mind-cluster/-/commit/dda92b8763ab38ba91e693cb39cf0cea4f53aaaf
+- https://gitcode.com/ascend/mind-cluster/-/commit/debeed83801ea2d176a98af545953b4444a90c93
+- https://www.openfuyao.cn/zh/monthly-bulletins/monthly/20261222
 - https://gitcode.com/openFuyao/InferNex/-/commit/6f43338b1771cbf3b0b7896f4969beb350bf4220
 - https://gitcode.com/openFuyao/InferNex/-/commit/cfe975ad20fafe7b16fc0252821f2df62caeed2a
 - https://gitcode.com/openFuyao/InferNex/-/commit/7f27ad7a35b8918c8b182fab46a85569a13ebd27
